@@ -82,6 +82,7 @@ function applySettings() {
 
 function render(state) {
   if (state.status === "subtitles") { renderNative(); return; }
+  clearTimeout(hideTimer);
   nativeSegments = null;
   trackingVideo = state.status === "capturing" || state.status === "connecting";
   ensureOverlay();
@@ -91,8 +92,15 @@ function render(state) {
   const notice = host.shadowRoot.querySelector(".notice");
 
   if (state.status === "error") {
+    final.textContent = "";
+    partial.textContent = "";
+    finalLine = "";
     notice.textContent = state.error || "识别服务已断开";
     wrap.classList.remove("hidden");
+    hideTimer = setTimeout(() => {
+      notice.textContent = "";
+      wrap.classList.add("hidden");
+    }, 5000);
     return;
   }
   notice.textContent = "";
@@ -108,7 +116,6 @@ function render(state) {
   partial.textContent = state.partial || "";
   wrap.classList.toggle("hidden", !finalLine && !state.partial);
 
-  clearTimeout(hideTimer);
   if (finalLine && !state.partial) {
     hideTimer = setTimeout(() => wrap.classList.add("hidden"), 5000);
   }
